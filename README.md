@@ -54,15 +54,13 @@ section below).
 
 ## Systemd service
 
-[`/etc/systemd/system/iiserlogin.service`](https://github.com/ashish-yadav11/dotfiles/blob/master/config/root-systemd/system/iiserlogin.service)
+[`~/.config/systemd/user/iiserlogin.service`](https://github.com/ashish-yadav11/dotfiles/blob/master/config/systemd/user/iiserlogin.service)
 
 ```
 [Unit]
 Description=IISER Captive Portal Login
 
 [Service]
-User=ashish
-Environment=DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1000/bus
 ExecStart=/home/ashish/.scripts/iiserlogin.sh daemon
 
 ```
@@ -70,41 +68,19 @@ ExecStart=/home/ashish/.scripts/iiserlogin.sh daemon
 
 ## NetworkManager dispatcher script
 
-[`/etc/NetworkManager/dispatcher.d/01-iiserlogin.sh`](https://github.com/ashish-yadav11/dotfiles/blob/master/config/root-NetworkManager/dispatcher.d/01-iiserlogin.sh)
+[`/etc/NetworkManager/dispatcher.d/99-iiserlogin.sh`](https://github.com/ashish-yadav11/dotfiles/blob/master/config/root-etc/NetworkManager/dispatcher.d/99-iiserlogin.sh)
 
 ```
 #!/bin/sh
-interface="$1"
-status="$2"
-
-case "$status" in
-
-up)
-    case "$interface" in
-        eno1)
-            case "$IP4_DOMAINS" in *"iiserpune.ac.in"*)
-                systemctl --no-block restart iiserlogin.service
-                exit
-                ;;
-            esac
-            ;;
-        wlp5s0)
-            case "$CONNECTION_ID" in "Students"|"Guest")
-                systemctl --no-block restart iiserlogin.service
-                exit
-                ;;
-            esac
-            ;;
-    esac
-    nmcli -t device show | grep -qFm1 "iiserpune.ac.in" ||
-        systemctl --no-block stop iiserlogin.service
-    ;;
-
-down)
-    nmcli -t device show | grep -qFm1 "iiserpune.ac.in" ||
-        systemctl --no-block stop iiserlogin.service
-    ;;
-
+case "$2" in
+    up|dhcp4-change|connectivity-change|down)
+        # X11 check to not launch the login script at boot before Xorg
+        if [ -S /tmp/.X11-unix/X0 ] && nmcli -g IP4.DOMAIN device show | grep -qF "iiserpune.ac.in"; then
+            systemctl --machine=ashish@.host --user --no-block start iiserlogin.service
+        else
+            systemctl --machine=ashish@.host --user --no-block stop iiserlogin.service 2>/dev/null
+        fi
+        ;;
 esac
 
 ```
