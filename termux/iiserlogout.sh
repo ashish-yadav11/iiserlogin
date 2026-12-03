@@ -26,4 +26,4 @@ logoutfailedexit() {
 
 termux-job-scheduler --cancel --job-id 11621
 output="$(sendlogoutrequest)" || notconnectedexit
-printf '%s' "$output" | grep -qFm1 "You&#39;ve signed out" || logoutfailedexit
+printf '%s' "$output" | grep -qF "You&#39;ve signed out" || logoutfailedexit

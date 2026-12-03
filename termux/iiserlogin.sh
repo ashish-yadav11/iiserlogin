@@ -35,5 +35,5 @@ loginfailedexit() {
 
 sendlogoutrequest >/dev/null 2>&1
 output="$(sendloginrequest)" || notconnectedexit
-printf '%s' "$output" | grep -qvFm1 "Login failed" || loginfailedexit
+printf '%s' "$output" | grep -qvF "Login failed" || loginfailedexit
 termux-job-scheduler --script ~/iiserlogin-job.sh --job-id 11621 --period-ms 7200000 --persisted true

@@ -60,7 +60,7 @@ logoutfailed() {
 
 if [ "$1" = "logout" ] ; then
     output="$(sendlogoutrequest)" || notconnectedexit
-    if printf '%s' "$output" | grep -qFm1 "You&#39;ve signed out" ; then
+    if printf '%s' "$output" | grep -qF "You&#39;ve signed out" ; then
         logoutsuccess
     else
         logoutfailed
@@ -71,7 +71,7 @@ fi
 # log out first to reset automatic logout time
 [ "$1" = "daemon" ] && sendlogoutrequest >/dev/null 2>&1
 output="$(sendloginrequest)" || notconnectedexit
-if printf '%s' "$output" | grep -qvFm1 "Login failed" ; then
+if printf '%s' "$output" | grep -qvF "Login failed" ; then
     loginsuccess
 else
     loginfailedexit
@@ -80,7 +80,7 @@ fi
 
 while true ; do
     output="$(sendliverequest)" || break
-    if printf '%s' "$output" | grep -qFm1 "<ack><![CDATA[live_off]]></ack>" ; then
+    if printf '%s' "$output" | grep -qF "<ack><![CDATA[live_off]]></ack>" ; then
         [ "$1" != "daemon" ] && exit
         iface="$(ip route show default)"
         iface="${iface#*dev }"
@@ -106,13 +106,13 @@ while true ; do
             done
             [ "$lo" = 1 ] && sendlogoutrequest >/dev/null 2>&1
             output="$(sendloginrequest)" || exit
-            printf '%s' "$output" | grep -qvFm1 "Login failed" || exit
+            printf '%s' "$output" | grep -qvF "Login failed" || exit
         done
     fi
-    if printf '%s' "$output" | grep -qFm1 "<ack><![CDATA[ack]]></ack>" ; then
+    if printf '%s' "$output" | grep -qF "<ack><![CDATA[ack]]></ack>" ; then
         sleep "$liveinterval"
         continue
     fi
     output="$(sendloginrequest)" || break
-    printf '%s' "$output" | grep -qvFm1 "Login failed" || loginfailedexit
+    printf '%s' "$output" | grep -qvF "Login failed" || loginfailedexit
 done
